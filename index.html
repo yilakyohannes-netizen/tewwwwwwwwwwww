@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ተዋበች ሳምቡሳ እና ሻይ</title>
+    <style>
+        /* Color Palette & Variables */
+        :root {
+            --brown: #5C4033;
+            --cream: #FFFDD0;
+            --green: #4C9A2A;
+            --light-orange: #FFB347;
+            --bg-color: #FAF9F6;
+            --text-dark: #221510;
+            --shadow: 0 4px 8px rgba(92, 64, 51, 0.2);
+        }
+
+        /* Reset & Base Styles */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 20px;
+            font-size: 1.1rem; 
+            font-weight: 600;   
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--brown);
+            color: var(--light-orange);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: hideSplash 5s forwards; 
+        }
+
+        #splash-screen h1 { font-size: 4rem; text-align: center; animation: pulse 2s infinite; margin-bottom: 20px; color: var(--cream); }
+        .icons { font-size: 5rem; margin-top: 20px; animation: bounce 2s infinite; }
+        
+        .developer-credit {
+            position: absolute;
+            bottom: 40px;
+            font-size: 1.5rem;
+            color: var(--cream);
+            font-weight: 400;
+            opacity: 0;
+            animation: fadeIn 2s forwards 1s;
+            text-align: center;
+        }
+        .developer-credit span { font-weight: 900; color: var(--light-orange); text-transform: uppercase; letter-spacing: 2px;}
+
+        @keyframes hideSplash {
+            0%, 85% { opacity: 1; visibility: visible; }
+            100% { opacity: 0; visibility: hidden; display: none; }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Header & Tabs */
+        header {
+            text-align: center;
+            padding: 30px 20px 10px;
+            background-color: var(--brown);
+            color: var(--cream);
+            border-radius: 15px 15px 0 0;
+            box-shadow: var(--shadow);
+        }
+
+        h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 15px; }
+        .date-display { font-size: 1.2rem; color: var(--light-orange); font-weight: 700; text-align: center; margin-bottom: 20px; background: rgba(0,0,0,0.15); padding: 5px 15px; border-radius: 8px; display: inline-block;}
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            background-color: var(--brown);
+            border-radius: 0 0 15px 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border-top: 2px solid rgba(255,255,255,0.1);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            background: none;
+            border: none;
+            color: var(--cream);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .tab-btn.active { background-color: var(--light-orange); color: var(--brown); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Layout Grid */
+        .grid-layout { display: grid; grid-template-columns: 1fr; gap: 25px; }
+        @media(min-width: 768px) { .grid-layout { grid-template-columns: 3fr 2fr; } }
+
+        /* Cards */
+        .card { background-color: #ffffff; border-radius: 12px; padding: 25px; box-shadow: var(--shadow); border-top: 6px solid var(--green); margin-bottom: 20px;}
+        .card h2 { color: var(--brown); margin-bottom: 25px; font-size: 1.6rem; font-weight: 800; border-bottom: 3px dashed var(--cream); padding-bottom: 10px; }
+
+        /* Form Inputs */
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-weight: 700; font-size: 1.2rem; margin-bottom: 8px; color: var(--text-dark); }
+        .input-group input { width: 100%; padding: 12px; border: 3px solid var(--cream); border-radius: 10px; font-size: 1.4rem; font-weight: bold; background-color: var(--bg-color); color: var(--brown); }
+        .input-group input:focus { outline: none; border-color: var(--light-orange); background-color: #ffffff; }
+
+        .withdraw-group input { border-color: #ffcdd2; background-color: #fff8f8; color: #c62828; }
+        .withdraw-group input:focus { border-color: #c62828; }
+
+        .tea-note { font-size: 1rem; color: var(--green); font-weight: 700; margin-top: -5px; margin-bottom: 8px; display: block; }
+        .revenue-display { text-align: right; font-weight: 800; font-size: 1.3rem; color: var(--green); }
+
+        /* Summary & Stats Section */
+        .summary-card { border-top-color: var(--light-orange); background-color: var(--brown); color: white; }
+        .summary-card h2 { color: var(--light-orange); border-bottom-color: rgba(255, 255, 255, 0.2); }
+        
+        .summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 2px solid rgba(255, 255, 255, 0.1); font-size: 1.1rem; font-weight: 700; }
+        .summary-row:last-of-type { border-bottom: none; }
+        
+        .total-row { font-size: 1.4rem; font-weight: 900; color: var(--light-orange); margin-top: 10px; padding-top: 10px; border-top: 3px solid var(--light-orange); }
+        .cash-left-row { font-size: 1.3rem; font-weight: 900; color: #81c784; background: rgba(0,0,0,0.15); padding: 8px; border-radius: 8px; margin-top: 10px; }
+
+        /* Big Stat Highlights */
+        .big-stat {
+            background-color: var(--bg-color);
+            border: 4px solid var(--light-orange);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .big-stat h3 { color: var(--text-dark); font-size: 1.1rem; margin-bottom: 8px; }
+        .big-stat .stat-value { font-size: 1.8rem; font-weight: 900; color: var(--green); }
+
+        /* Calendar Styles (Fitted) */
+        .calendar-container {
+            background: var(--bg-color);
+            border: 3px solid var(--brown);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--brown);
+            margin-bottom: 20px;
+        }
+        .calendar-header button {
+            background: var(--brown); 
+            color: white; 
+            border: none; 
+            padding: 8px 15px; 
+            border-radius: 8px; 
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .calendar-header button:hover { background: var(--light-orange); color: var(--brown); }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+        .cal-day-name {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--green);
+            padding-bottom: 8px;
+        }
+        .cal-cell {
+            background: #ffffff;
+            border: 2px solid #e0dcd0;
+            border-radius: 8px;
+            min-height: 60px; /* Reduced to fit better */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+        .cal-cell:hover { background: #f0f0f0; transform: scale(1.05); z-index: 10;}
+        .cal-cell.empty { background: transparent; border: none; cursor: default; }
+        .cal-cell.empty:hover { transform: none; }
+        .cal-cell.today { border-color: var(--light-orange); background-color: #fffdf0; box-shadow: 0 0 10px rgba(255, 179, 71, 0.4); }
+        
+        /* Indication that a day has data, without showing text */
+        .cal-cell.has-sales { background-color: #e8f5e9; border-color: var(--green); color: var(--green); font-weight: 900;}
+        .cal-cell.this-week { box-shadow: inset 0 0 10px rgba(76, 154, 42, 0.15); }
+        
+        .cal-date-num { font-size: 1.3rem; font-weight: 900; }
+
+        /* Modal / Popup for clicking a day */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            border-top: 6px solid var(--green);
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--brown);
+            line-height: 1;
+        }
+        .modal-card h3 { color: var(--brown); margin-bottom: 10px; font-size: 1.6rem; }
+        .modal-card p { font-size: 1.8rem; font-weight: 900; color: var(--green); margin-bottom: 20px; }
+
+        /* Buttons */
+        .actions { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .btn-action { padding: 15px; border: none; border-radius: 10px; font-size: 1.3rem; font-weight: 800; cursor: pointer; transition: opacity 0.2s, transform 0.1s; box-shadow: var(--shadow); }
+        .btn-action:active { transform: scale(0.98); }
+        .btn-save { background-color: var(--green); color: white; border: 2px solid #3d7a22; }
+        .btn-save:hover { background-color: #428624; }
+        .btn-clear { background-color: #ffebee; color: #c62828; border: 2px solid #ffcdd2; width: 100%; padding: 15px; font-size: 1.2rem; font-weight: bold; border-radius: 10px; cursor: pointer;}
+        .btn-clear:hover { background-color: #ffcdd2; }
+
+        @media(min-width: 768px) {
+            .cal-cell { min-height: 80px; }
+            .cal-date-num { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash-screen">
+    <h1>ተዋበች ሳምቡሳ</h1>
+    <div class="icons">🥟 ☕ 🍞</div>
+    <div class="developer-credit">የተሰራው በ: <span>yilak yohannes</span></div>
+</div>
+
+<!-- Modal Overlay for Day Details -->
+<div class="modal-overlay" id="dayModalOverlay">
+    <div class="modal-card">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h3 id="modalDateTitle">ቀን</h3>
+        <p id="modalBalance">0.00 ብር</p>
+        <button id="modalClearBtn" class="btn-clear" style="display:none;">🗑️ የዚህን ቀን ሽያጭ አጥፋ</button>
+    </div>
+</div>
+
+<div class="container">
+    <header>
+        <h1>🥟 ተዋበች ሳምቡሳ እና ሻይ ☕</h1>
+        <div class="date-display" id="currentDate"></div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <div class="tabs">
+        <button class="tab-btn active" id="tabCalcBtn" onclick="switchTab('calc')">መመዝገቢያ (ካልኩሌተር)</button>
+        <button class="tab-btn" id="tabStatsBtn" onclick="switchTab('stats')">ታሪክ እና መረጃ</button>
+    </div>
+
+    <!-- TAB 1: CALCULATOR -->
+    <div id="calc-tab" class="tab-content active">
+        <div class="grid-layout">
+            <div class="calculator-section">
+                <!-- Sambusa Card -->
+                <div class="card">
+                    <h2>🥟 የሳምቡሳ ሽያጭ</h2>
+                    <div class="input-group">
+                        <label for="sambusaQty">የተሸጠው ሳምቡሳ ብዛት፡</label>
+                        <input type="number" id="sambusaQty" min="0" placeholder="0" class="calc-input">
+                    </div>
+                    <div class="input-group">
+                        <label for="sambusaPrice">የአንዱ ዋጋ (በብር)፡</label>
+                        <input type="number" id="sambusaPrice" min="0" step="0.01" placeholder="0.00" class="calc-input">
+                    </div>
+                    <div class="revenue-display">
+                        <span>ጠቅላላ ዋጋ፡</span> <span id="sambusaRevDisplay">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Bread Card -->
+                <div class="card">
+                    <h2>🍞 የዳቦ ሽያጭ</h2>
+                    <div class="input-group">
+                        <label for="breadQty">የተሸጠው ዳቦ ብዛት፡</label>
+                        <input type="number" id="breadQty" min="0" placeholder="0" class="calc-input">
+                    </div>
+                    <div class="input-group">
+                        <label for="breadPrice">የአንዱ ዳቦ ዋጋ (በብር)፡</label>
+                        <input type="number" id="breadPrice" min="0" step="0.01" placeholder="0.00" class="calc-input">
+                    </div>
+                    <div class="revenue-display">
+                        <span>ጠቅላላ ዋጋ፡</span> <span id="breadRevDisplay">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Tea Card -->
+                <div class="card">
+                    <h2>☕ የሻይ ሽያጭ</h2>
+                    <div class="input-group">
+                        <label for="teaJars">የተሸጠው ቴርሙስ ብዛት፡</label>
+                        <span class="tea-note">* 1 ቴርሙስ = 22 ስኒ ሻይ</span>
+                        <input type="number" id="teaJars" min="0" placeholder="0" class="calc-input">
+                    </div>
+                    <div class="input-group">
+                        <label for="teaPrice">የአንዱ ስኒ ሻይ ዋጋ (በብር)፡</label>
+                        <input type="number" id="teaPrice" min="0" step="0.01" placeholder="0.00" class="calc-input">
+                    </div>
+                    <div class="revenue-display">
+                        <span>ጠቅላላ ዋጋ፡</span> <span id="teaRevDisplay">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="summary-section">
+                <div class="card summary-card">
+                    <h2>📋 የዛሬው ማጠቃለያ</h2>
+                    <div class="summary-row">
+                        <span>የተሸጠው ሳምቡሳ፡</span><span id="sumSambusaQty">0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>የተሸጠው ዳቦ፡</span><span id="sumBreadQty">0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>የተሸጠው ቴርሙስ፡</span><span id="sumTeaJars">0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>በስኒ ሲሰላ (ሻይ)፡</span><span id="sumTeaCups">0</span>
+                    </div>
+                    
+                    <div class="input-group withdraw-group" style="margin-top: 15px; margin-bottom: 5px;">
+                        <label for="moneyWithdrawn" style="color: #ffcdd2; font-size: 1.1rem;">💸 ከገንዘብ ሳጥን የወጣ (የተወሰደ)፡</label>
+                        <input type="number" id="moneyWithdrawn" min="0" step="0.01" placeholder="0.00" class="calc-input" style="padding: 10px; font-size: 1.3rem;">
+                    </div>
+
+                    <div class="summary-row total-row">
+                        <span>አጠቃላይ ድምር (ብር)፡</span><span id="grandTotal">0.00</span>
+                    </div>
+
+                    <div class="summary-row cash-left-row">
+                        <span>በሳጥኑ ውስጥ የቀረው፡</span><span id="cashLeft">0.00</span>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn-action btn-save" onclick="manualSave()">💾 መረጃ አስቀምጥ</button>
+                    <button class="btn-action btn-clear" onclick="clearData()">🗑️ የዛሬን መረጃ አጥፋ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: STATISTICS & CALENDAR -->
+    <div id="stats-tab" class="tab-content">
+        <div class="card">
+            <h2>📊 የሽያጭ ታሪክ እና መረጃ</h2>
+            
+            <div class="big-stat" style="border-color: var(--green); background: #f4fbf2;">
+                <h3 style="color: var(--green);">የዚህ ሳምንት ጠቅላላ ገንዘብ</h3>
+                <div class="stat-value" id="thisWeekTotalDisplay">0.00</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="big-stat" style="margin-bottom:0; padding:10px;">
+                    <h3>በሳምንቱ ብዙ ሽያጭ</h3>
+                    <div class="stat-value" id="bestDayDisplay" style="font-size: 1.4rem;">-</div>
+                </div>
+                <div class="big-stat" style="margin-bottom:0; padding:10px;">
+                    <h3>በዓመቱ ብዙ ሽያጭ የወጣበት ወር</h3>
+                    <div class="stat-value" id="bestMonthDisplay" style="font-size: 1.4rem;">-</div>
+                </div>
+            </div>
+
+            <!-- Calendar Section -->
+            <div style="margin-top: 30px;">
+                <h3 style="color: var(--brown); margin-bottom: 10px; font-size: 1.4rem; text-align:center;">📅 የኢትዮጵያ ወር ካላንደር</h3>
+                <p style="text-align:center; font-size:0.9rem; color:var(--brown); margin-bottom:15px;">ሽያጩን እና ዝርዝሩን ለማየት ቀኑን ይጫኑ</p>
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button onclick="changeMonth(-1)">&lt;</button>
+                        <span id="calendarMonthYear">ወር ዓመተ ምህረት</span>
+                        <button onclick="changeMonth(1)">&gt;</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Filled via JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Ethiopian Calendar Logic ---
+    const daysAM = ["እሁድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "አርብ", "ቅዳሜ"];
+    const ethMonthsAM = ["መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "ጥር", "የካቲት", "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ"];
+
+    function ECtoGC(y, m, d) {
+        let days = (y - 1) * 365 + Math.floor(y / 4) + (m - 1) * 30 + d;
+        let diffDays = days - 730136; 
+        return new Date(Date.UTC(2007, 8, 12) + diffDays * 86400000);
+    }
+
+    function GCtoEC(gcDate) {
+        let gUTC = Date.UTC(gcDate.getFullYear(), gcDate.getMonth(), gcDate.getDate());
+        let anchor = Date.UTC(2007, 8, 12);
+        let diffDays = Math.floor((gUTC - anchor) / 86400000);
+        let days = 730136 + diffDays;
+
+        let y = Math.floor(days / 365.25);
+        while ( ((y-1)*365 + Math.floor(y/4)) >= days ) { y--; }
+        while ( ((y)*365 + Math.floor((y+1)/4)) < days ) { y++; }
+        
+        let daysInYear = days - ((y-1)*365 + Math.floor(y/4)); 
+        let m = Math.floor((daysInYear - 1) / 30) + 1;
+        let d = daysInYear - (m - 1) * 30;
+        
+        if (m > 13) { m = 13; d = daysInYear - 360; }
+        return { year: y, month: m, day: d };
+    }
+
+    const TODAY_KEY = new Date().toDateString();
+    
+    let todayEC = GCtoEC(new Date());
+    let calEthYear = todayEC.year;
+    let calEthMonth = todayEC.month;
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(tabId + '-tab').classList.add('active');
+        
+        if(tabId === 'calc') {
+            document.getElementById('tabCalcBtn').classList.add('active');
+        } else {
+            document.getElementById('tabStatsBtn').classList.add('active');
+            analyzeStats();
+        }
+    }
+
+    function displayDate() {
+        let today = GCtoEC(new Date());
+        let dayOfWeek = daysAM[new Date().getDay()];
+        document.getElementById('currentDate').innerText = `ዛሬ፡ ${dayOfWeek}፣ ${ethMonthsAM[today.month - 1]} ${today.day} ቀን ${today.year} ዓ.ም`;
+    }
+
+    function calculate() {
+        const sQty = Math.max(0, parseFloat(document.getElementById('sambusaQty').value) || 0);
+        const sPrice = Math.max(0, parseFloat(document.getElementById('sambusaPrice').value) || 0);
+        const bQty = Math.max(0, parseFloat(document.getElementById('breadQty').value) || 0);
+        const bPrice = Math.max(0, parseFloat(document.getElementById('breadPrice').value) || 0);
+        const tJars = Math.max(0, parseFloat(document.getElementById('teaJars').value) || 0);
+        const tPrice = Math.max(0, parseFloat(document.getElementById('teaPrice').value) || 0);
+        const withdrawn = Math.max(0, parseFloat(document.getElementById('moneyWithdrawn').value) || 0);
+
+        const tCups = tJars * 22;
+        const sRev = sQty * sPrice;
+        const bRev = bQty * bPrice;
+        const tRev = tCups * tPrice;
+        const total = sRev + bRev + tRev;
+        const cashLeft = Math.max(0, total - withdrawn);
+
+        document.getElementById('sambusaRevDisplay').innerText = sRev.toFixed(2);
+        document.getElementById('breadRevDisplay').innerText = bRev.toFixed(2);
+        document.getElementById('teaRevDisplay').innerText = tRev.toFixed(2);
+
+        document.getElementById('sumSambusaQty').innerText = sQty;
+        document.getElementById('sumBreadQty').innerText = bQty;
+        document.getElementById('sumTeaJars').innerText = tJars;
+        document.getElementById('sumTeaCups').innerText = tCups;
+        document.getElementById('grandTotal').innerText = total.toFixed(2);
+        document.getElementById('cashLeft').innerText = cashLeft.toFixed(2);
+
+        saveDataToCache(total);
+    }
+
+    function saveDataToCache(currentTotal = 0) {
+        let appData = JSON.parse(localStorage.getItem('tewabechDataAM')) || { currentDayData: {}, history: {} };
+        
+        appData.currentDayData = {
+            sambusaQty: document.getElementById('sambusaQty').value,
+            sambusaPrice: document.getElementById('sambusaPrice').value,
+            breadQty: document.getElementById('breadQty').value,
+            breadPrice: document.getElementById('breadPrice').value,
+            teaJars: document.getElementById('teaJars').value,
+            teaPrice: document.getElementById('teaPrice').value,
+            moneyWithdrawn: document.getElementById('moneyWithdrawn').value,
+            date: TODAY_KEY
+        };
+
+        if (currentTotal > 0) {
+            appData.history[TODAY_KEY] = currentTotal;
+        }
+
+        localStorage.setItem('tewabechDataAM', JSON.stringify(appData));
+    }
+
+    function manualSave() {
+        calculate();
+        alert("የዛሬው ሽያጭ መረጃ በትክክል ተመዝግቧል!");
+        analyzeStats();
+    }
+
+    function loadData() {
+        const savedData = localStorage.getItem('tewabechDataAM');
+        if (savedData) {
+            const appData = JSON.parse(savedData);
+            if(appData.currentDayData && appData.currentDayData.date === TODAY_KEY) {
+                document.getElementById('sambusaQty').value = appData.currentDayData.sambusaQty || '';
+                document.getElementById('sambusaPrice').value = appData.currentDayData.sambusaPrice || '';
+                document.getElementById('breadQty').value = appData.currentDayData.breadQty || '';
+                document.getElementById('breadPrice').value = appData.currentDayData.breadPrice || '';
+                document.getElementById('teaJars').value = appData.currentDayData.teaJars || '';
+                document.getElementById('teaPrice').value = appData.currentDayData.teaPrice || '';
+                document.getElementById('moneyWithdrawn').value = appData.currentDayData.moneyWithdrawn || '';
+            }
+        } 
+        
+        displayDate();
+        calculate();
+        analyzeStats();
+    }
+
+    function clearData() {
+        if(confirm("እርግጠኛ ነዎት የዛሬውን መረጃ ማጥፋት ይፈልጋሉ?")) {
+            document.querySelectorAll('.calc-input').forEach(input => input.value = '');
+            
+            let appData = JSON.parse(localStorage.getItem('tewabechDataAM')) || { history: {} };
+            appData.history[TODAY_KEY] = 0;
+            localStorage.setItem('tewabechDataAM', JSON.stringify(appData));
+
+            calculate();
+            analyzeStats();
+        }
+    }
+
+    function openModal(dateKey, ethDay, ethMonth, ethYear, amount) {
+        document.getElementById('modalDateTitle').innerText = `${ethMonthsAM[ethMonth - 1]} ${ethDay} ቀን ${ethYear} ዓ.ም`;
+        document.getElementById('modalBalance').innerText = amount > 0 ? `ጠቅላላ ሽያጭ፡ ${amount.toFixed(2)} ብር` : 'በዚህ ቀን ሽያጭ አልተመዘገበም';
+        
+        const clearBtn = document.getElementById('modalClearBtn');
+        if(amount > 0) {
+            clearBtn.style.display = 'block';
+            clearBtn.onclick = function() {
+                if(confirm("በእርግጠኝነት የዚህን ቀን የተመዘገበ ሽያጭ ማጥፋት ይፈልጋሉ?")) {
+                    let appData = JSON.parse(localStorage.getItem('tewabechDataAM')) || { history: {} };
+                    appData.history[dateKey] = 0;
+                    localStorage.setItem('tewabechDataAM', JSON.stringify(appData));
+                    
+                    if(dateKey === TODAY_KEY) {
+                        document.querySelectorAll('.calc-input').forEach(input => input.value = '');
+                        calculate();
+                    }
+                    closeModal();
+                    analyzeStats();
+                }
+            };
+        } else {
+            clearBtn.style.display = 'none';
+        }
+
+        document.getElementById('dayModalOverlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('dayModalOverlay').style.display = 'none';
+    }
+
+    // Close modal when clicking outside of it
+    window.onclick = function(event) {
+        let overlay = document.getElementById('dayModalOverlay');
+        if (event.target == overlay) {
+            closeModal();
+        }
+    }
+
+    function changeMonth(direction) {
+        calEthMonth += direction;
+        if (calEthMonth > 13) {
+            calEthMonth = 1;
+            calEthYear++;
+        } else if (calEthMonth < 1) {
+            calEthMonth = 13;
+            calEthYear--;
+        }
+        renderCalendar();
+    }
+
+    function analyzeStats() {
+        const savedData = JSON.parse(localStorage.getItem('tewabechDataAM')) || { history: {} };
+        const history = savedData.history;
+        
+        let daySums = { 0:0, 1:0, 2:0, 3:0, 4:0, 5:0, 6:0 }; 
+        let ethMonthSums = {};
+        let weekTotal = 0;
+        let hasData = false;
+
+        const now = new Date();
+        const currentDayOfWeek = now.getDay();
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(now.getDate() - currentDayOfWeek);
+        startOfWeek.setHours(0,0,0,0);
+
+        for (let dateString in history) {
+            let val = history[dateString];
+            if (val > 0) {
+                hasData = true;
+                let dateObj = new Date(dateString);
+                daySums[dateObj.getDay()] += val;
+                
+                let ecDate = GCtoEC(dateObj);
+                ethMonthSums[ecDate.month] = (ethMonthSums[ecDate.month] || 0) + val;
+
+                if (dateObj >= startOfWeek && dateObj <= now) {
+                    weekTotal += val;
+                }
+            }
+        }
+
+        document.getElementById('thisWeekTotalDisplay').innerText = weekTotal.toFixed(2) + " ብር";
+
+        if (!hasData) {
+            document.getElementById('bestDayDisplay').innerText = "መረጃ የለም";
+            document.getElementById('bestMonthDisplay').innerText = "መረጃ የለም";
+            renderCalendar();
+            return;
+        }
+
+        let bestDayIndex = 0, maxDayVal = 0;
+        for (let i = 0; i < 7; i++) {
+            if (daySums[i] > maxDayVal) { maxDayVal = daySums[i]; bestDayIndex = i; }
+        }
+
+        let bestMonthIndex = 1, maxMonthVal = 0;
+        for (let m in ethMonthSums) {
+            if (ethMonthSums[m] > maxMonthVal) { maxMonthVal = ethMonthSums[m]; bestMonthIndex = parseInt(m); }
+        }
+
+        document.getElementById('bestDayDisplay').innerText = `🏆 ${daysAM[bestDayIndex]}`;
+        document.getElementById('bestMonthDisplay').innerText = `🏆 ${ethMonthsAM[bestMonthIndex - 1]}`;
+
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        const savedData = JSON.parse(localStorage.getItem('tewabechDataAM')) || { history: {} };
+        const history = savedData.history;
+
+        document.getElementById('calendarMonthYear').innerText = `${ethMonthsAM[calEthMonth - 1]} ${calEthYear}`;
+
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        const shortDays = ["እሁ", "ሰኞ", "ማክ", "ረቡ", "ሐሙ", "አር", "ቅዳ"];
+        shortDays.forEach(d => {
+            const div = document.createElement('div');
+            div.className = 'cal-day-name';
+            div.innerText = d;
+            grid.appendChild(div);
+        });
+
+        let totalDays = 30;
+        if (calEthMonth === 13) {
+            totalDays = (calEthYear % 4 === 3) ? 6 : 5;
+        }
+
+        const firstDayGC = ECtoGC(calEthYear, calEthMonth, 1);
+        const firstDayIndex = firstDayGC.getDay(); 
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            const blank = document.createElement('div');
+            blank.className = 'cal-cell empty';
+            grid.appendChild(blank);
+        }
+
+        const now = new Date();
+        const currentDayOfWeek = now.getDay();
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(now.getDate() - currentDayOfWeek);
+        startOfWeek.setHours(0,0,0,0);
+
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+        endOfWeek.setHours(23,59,59,999);
+
+        for (let day = 1; day <= totalDays; day++) {
+            const cellDateGC = ECtoGC(calEthYear, calEthMonth, day);
+            const dateStrKey = cellDateGC.toDateString();
+            
+            const cell = document.createElement('div');
+            cell.className = 'cal-cell';
+
+            if (dateStrKey === new Date().toDateString()) {
+                cell.classList.add('today');
+            }
+
+            if (cellDateGC >= startOfWeek && cellDateGC <= endOfWeek) {
+                cell.classList.add('this-week');
+            }
+
+            const dayNum = document.createElement('span');
+            dayNum.className = 'cal-date-num';
+            dayNum.innerText = day;
+            cell.appendChild(dayNum);
+
+            let dayAmount = history[dateStrKey] || 0;
+
+            if (dayAmount > 0) {
+                cell.classList.add('has-sales'); 
+                // The money amount and clear button are removed from the cell UI
+            }
+
+            // Clicking any cell opens the detail modal
+            cell.onclick = () => openModal(dateStrKey, day, calEthMonth, calEthYear, dayAmount);
+
+            grid.appendChild(cell);
+        }
+    }
+
+    document.querySelectorAll('.calc-input').forEach(input => {
+        input.addEventListener('input', calculate);
+    });
+
+    window.onload = () => {
+        loadData();
+    };
+</script>
+
+</body>
+</html>
